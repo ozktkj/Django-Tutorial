@@ -18,7 +18,7 @@
 ### 題材
 全章を通して、次の4つのモデルを持つ「ブログアプリ」を使います。
 
-<img src="blog-er.svg" alt="ブログアプリのモデル関係図：Author と Post は1対多（ForeignKey）、Post と Tag は多対多（ManyToMany）、Author と Profile は1対1（OneToOne）" width="440">
+<img src="images/blog-er.svg" alt="ブログアプリのモデル関係図：Author と Post は1対多（ForeignKey）、Post と Tag は多対多（ManyToMany）、Author と Profile は1対1（OneToOne）" width="440">
 
 オプション章だけは、MySQL公式サンプルDB「sakila」を既存DBとして使います。
 
@@ -471,6 +471,14 @@ Post.objects.filter(status="draft").delete()
 1. 著者「Carol」（carol@example.com）を作成し、記事を2件作ってください。
 2. Carol の記事のうち1件を公開状態（`status="published"`、`published_at` は現在時刻）に更新してください。
 3. 存在しない slug で `get()` したときの例外を捕まえて、メッセージを表示してください。
+4. **第5章以降で使う練習データを登録します。** 次の条件で、著者と記事をまとめて作成してください。
+   - 著者「Dave」「Eve」「Frank」の3人を作る（メールアドレスは `名前の小文字@example.com`）
+   - 1人につき、次の7つのテーマで記事を1件ずつ作る（合計21件）
+     「Django入門」「MySQL入門」「QuerySetの基本」「リレーション」「トランザクション」「集計」「パフォーマンス」
+   - タイトルは `テーマ（著者名）`、slug は `著者名の小文字-番号`（例: `dave-1`）
+   - 4件に1件は下書き、それ以外は公開にする
+   - 公開記事の `published_at` は2025年10月1日から15日ずつずらし、`views` にはばらつきのある値を入れる
+   - 5件に1件は `is_featured=True` にする（演習3で追加したフィールド）
 
 #### 解答例
 
@@ -490,6 +498,48 @@ try:
 except Post.DoesNotExist:
     print("記事が見つかりません")
 ```
+
+4 の解答例:
+
+```python
+from datetime import datetime, timedelta
+from django.utils import timezone
+
+topics = ["Django入門", "MySQL入門", "QuerySetの基本", "リレーション",
+          "トランザクション", "集計", "パフォーマンス"]
+base = timezone.make_aware(datetime(2025, 10, 1))
+
+n = 0  # 通し番号（0〜20）
+for name in ["Dave", "Eve", "Frank"]:
+    author, _ = Author.objects.get_or_create(
+        email=f"{name.lower()}@example.com",
+        defaults={"name": name},
+    )
+    for i, topic in enumerate(topics, start=1):
+        published = n % 4 != 0            # 4件に1件は下書き
+        Post.objects.create(
+            author=author,
+            title=f"{topic}（{name}）",
+            slug=f"{name.lower()}-{i}",
+            body=f"{topic}についての記事です。",
+            status=Post.Status.PUBLISHED if published else Post.Status.DRAFT,
+            published_at=base + timedelta(days=15 * n) if published else None,
+            views=(n * 137) % 2000 if published else 0,
+            is_featured=(n % 5 == 0),
+        )
+        n += 1
+```
+
+登録できたか確認します。
+
+```python
+Post.objects.filter(slug__regex=r"^(dave|eve|frank)-").count()   # 21
+Post.objects.filter(author__name__in=["Dave", "Eve", "Frank"], status="draft").count()  # 6
+```
+
+- 公開日は2025年10月〜2026年7月に分かれるので、第6章の `published_at__year` の演習で2025年と2026年の違いを確かめられます。
+- slug は `unique=True` なので、**このコードを2回実行すると `IntegrityError` になります。** やり直したいときは、先に `Post.objects.filter(author__name__in=["Dave", "Eve", "Frank"]).delete()` で消してから実行してください。
+- `author__name__in` などの書き方は、第6章・第7章で説明します。
 
 ---
 
