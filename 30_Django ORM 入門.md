@@ -18,7 +18,7 @@
 ### 題材
 全章を通して、次の4つのモデルを持つ「ブログアプリ」を使います。
 
-<img src="images/blog-er.svg" alt="ブログアプリのモデル関係図：Author と Post は1対多（ForeignKey）、Post と Tag は多対多（ManyToMany）、Author と Profile は1対1（OneToOne）" width="440">
+<img src="blog-er.svg" alt="ブログアプリのモデル関係図：Author と Post は1対多（ForeignKey）、Post と Tag は多対多（ManyToMany）、Author と Profile は1対1（OneToOne）" width="440">
 
 ### 目次
 1. ORMとは
