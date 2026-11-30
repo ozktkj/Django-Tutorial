@@ -499,50 +499,6 @@ except Post.DoesNotExist:
     print("記事が見つかりません")
 ```
 
-4 の解答例:
-
-```python
-from datetime import datetime, timedelta
-from django.utils import timezone
-
-topics = ["Django入門", "MySQL入門", "QuerySetの基本", "リレーション",
-          "トランザクション", "集計", "パフォーマンス"]
-base = timezone.make_aware(datetime(2025, 10, 1))
-
-n = 0  # 通し番号（0〜20）
-for name in ["Dave", "Eve", "Frank"]:
-    author, _ = Author.objects.get_or_create(
-        email=f"{name.lower()}@example.com",
-        defaults={"name": name},
-    )
-    for i, topic in enumerate(topics, start=1):
-        published = n % 4 != 0            # 4件に1件は下書き
-        Post.objects.create(
-            author=author,
-            title=f"{topic}（{name}）",
-            slug=f"{name.lower()}-{i}",
-            body=f"{topic}についての記事です。",
-            status=Post.Status.PUBLISHED if published else Post.Status.DRAFT,
-            published_at=base + timedelta(days=15 * n) if published else None,
-            views=(n * 137) % 2000 if published else 0,
-            is_featured=(n % 5 == 0),
-        )
-        n += 1
-```
-
-登録できたか確認します。
-
-```python
-Post.objects.filter(slug__regex=r"^(dave|eve|frank)-").count()   # 21
-Post.objects.filter(author__name__in=["Dave", "Eve", "Frank"], status="draft").count()  # 6
-```
-
-- 公開日は2025年10月〜2026年7月に分かれるので、第6章の `published_at__year` の演習で2025年と2026年の違いを確かめられます。
-- slug は `unique=True` なので、**このコードを2回実行すると `IntegrityError` になります。** やり直したいときは、先に `Post.objects.filter(author__name__in=["Dave", "Eve", "Frank"]).delete()` で消してから実行してください。
-- `author__name__in` などの書き方は、第6章・第7章で説明します。
-
----
-
 ## 第5章 QuerySetの性質
 
 ### 5.1 遅延評価
