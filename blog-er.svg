@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 18 520 164" width="520" height="164" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic',sans-serif">
+  <rect width="520" height="190" rx="8" fill="#ffffff"/>
+  <defs>
+    <style>
+      .box{fill:#eef4ff;stroke:#3b6fd8;stroke-width:1.5}
+      .name{font-size:14px;font-weight:700;fill:#1f2d4d;text-anchor:middle}
+      .sub{font-size:11px;fill:#5a6785;text-anchor:middle}
+      .line{stroke:#3b6fd8;stroke-width:1.5}
+      .card{font-size:12px;font-weight:700;fill:#d0503a;text-anchor:middle}
+      .rel{font-size:11px;fill:#5a6785;text-anchor:middle}
+    </style>
+  </defs>
+
+  <!-- 線 -->
+  <line class="line" x1="130" y1="55" x2="205" y2="55"/>
+  <line class="line" x1="315" y1="55" x2="390" y2="55"/>
+  <line class="line" x1="75" y1="77" x2="75" y2="123"/>
+
+  <!-- 箱 -->
+  <rect class="box" x="20" y="33" width="110" height="44" rx="6"/>
+  <text class="name" x="75" y="52">Author</text>
+  <text class="sub" x="75" y="68">著者</text>
+
+  <rect class="box" x="205" y="33" width="110" height="44" rx="6"/>
+  <text class="name" x="260" y="52">Post</text>
+  <text class="sub" x="260" y="68">記事</text>
+
+  <rect class="box" x="390" y="33" width="110" height="44" rx="6"/>
+  <text class="name" x="445" y="52">Tag</text>
+  <text class="sub" x="445" y="68">タグ</text>
+
+  <rect class="box" x="20" y="123" width="110" height="44" rx="6"/>
+  <text class="name" x="75" y="142">Profile</text>
+  <text class="sub" x="75" y="158">プロフィール</text>
+
+  <!-- 多重度 -->
+  <text class="card" x="140" y="49">1</text>
+  <text class="card" x="196" y="49">*</text>
+  <text class="card" x="325" y="49">*</text>
+  <text class="card" x="381" y="49">*</text>
+  <text class="card" x="84" y="92">1</text>
+  <text class="card" x="84" y="118">1</text>
+
+  <!-- 関係の種類 -->
+  <text class="rel" x="167.5" y="72">ForeignKey</text>
+  <text class="rel" x="352.5" y="72">ManyToMany</text>
+  <text class="rel" x="122" y="104">OneToOne</text>
+</svg>
