@@ -20,6 +20,8 @@
 
 <img src="blog-er.svg" alt="ブログアプリのモデル関係図：Author と Post は1対多（ForeignKey）、Post と Tag は多対多（ManyToMany）、Author と Profile は1対1（OneToOne）" width="440">
 
+オプション章だけは、MySQL公式サンプルDB「sakila」を既存DBとして使います。
+
 ### 目次
 1. ORMとは
 2. MySQL接続設定
@@ -121,7 +123,6 @@ GRANT ALL PRIVILEGES ON test_blog.* TO 'blog_user'@'localhost';
 
 - **`utf8mb4`** を必ず使います。MySQLの `utf8`（= `utf8mb3`）は3バイトまでしか扱えず、絵文字や一部の漢字が保存できません。
 - **照合順序（COLLATION）** `utf8mb4_0900_ai_ci` は「アクセントを区別しない（ai）・大文字小文字を区別しない（ci）」比較ルールです。これが第6章で検索結果に影響します。
-- **動作確認** `blog_user`で再度ログイン、`show databases;`コマンドで`blog`データベースを確認してする。
 
 ### 2.3 settings.py の設定
 
@@ -149,28 +150,34 @@ strictモードでないMySQLは、`max_length=50` のカラムに100文字を�
 
 > **パスワードの扱い**: `settings.py` に直接書くのは学習用だけにしてください。実務では `os.environ["DB_PASSWORD"]` や django-environ などで環境変数から読み込みます。
 
-### 2.4 タイムゾーン
+### 2.4 （補足）タイムゾーン
 
-```python
-TIME_ZONE = "Asia/Tokyo"
-USE_TZ = True   # 新規プロジェクトのデフォルト。変更しない
-```
-
-> **補足：DBに保存される時刻**
-> `USE_TZ = True` のとき、Djangoは日時をUTCに変換してDBに保存し、画面表示などでは `TIME_ZONE` の時刻に戻します。そのため `dbshell` などでDBを直接見ると、日本時間より9時間前の値になっています。
+> **補足：タイムゾーンの設定**
+> `settings.py` では、`TIME_ZONE = "Asia/Tokyo"` にして、`USE_TZ = True`（新規プロジェクトのデフォルト）はそのままにしておきます。
 >
-> また、`published_at__year` のような日付ルックアップ（第6章）や `TruncMonth`（第8章）を使うには、MySQL側にタイムゾーン情報を読み込んでおく必要があります。読み込まれていないと、結果が何もヒットしません。
+> このとき、Djangoは日時をUTCに変換してDBに保存し、画面表示などでは日本時間に戻します。そのため `dbshell` などでDBを直接見ると、日本時間より9時間前の値になっています。
+>
+> また、`published_at__year` のような日付ルックアップ（第6章）や `TruncMonth`（第8章）を使うには、MySQL側にタイムゾーン情報を読み込んでおく必要があります。読み込まれていないと、結果が何もヒットしません。必要なのは `UTC` と `Asia/Tokyo` の2つだけなので、個別に読み込みます。
 >
 > ```bash
 > # MySQLサーバー側で1回だけ実行
-> mysql_tzinfo_to_sql /usr/share/zoneinfo | mysql -u root -p mysql
+> mysql_tzinfo_to_sql /usr/share/zoneinfo/UTC UTC | mysql -u root -p mysql
+> mysql_tzinfo_to_sql /usr/share/zoneinfo/Asia/Tokyo Asia/Tokyo | mysql -u root -p mysql
+> ```
+>
+> 読み込めたかどうかは、次のSQLで確認できます。`NULL` ではなく `2026-01-01 09:00:00` が返れば成功です。
+>
+> ```sql
+> SELECT CONVERT_TZ('2026-01-01 00:00:00', 'UTC', 'Asia/Tokyo');
 > ```
 
 ### 2.5 ストレージエンジン
-MySQL 8 のデフォルトは **InnoDB** です。古いDBで **MyISAM** のテーブルが残っていると、**トランザクションも外部キー制約も効きません**（第9章が成り立たなくなります）。
+MySQL 8 のデフォルトは **InnoDB** です。**MyISAM** のテーブルでは、**トランザクションも外部キー制約も効きません**（第9章が成り立たなくなります）。
+
+新しく作るテーブルに使われるエンジンを確認します。`InnoDB` と表示されればOKです。
 
 ```sql
-SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'blog';
+SELECT @@default_storage_engine;
 ```
 
 ### 2.6 接続確認
@@ -179,6 +186,12 @@ SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'b
 python manage.py check
 python manage.py migrate        # Django標準テーブルが作られればOK
 python manage.py dbshell        # mysqlクライアントが起動する
+```
+
+`migrate` の後なら、作られたテーブルのエンジンも確認できます（`dbshell` の中で実行）。`migrate` の前に実行すると、テーブルがまだないため `Empty set` になります。
+
+```sql
+SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = 'blog';
 ```
 
 ---
