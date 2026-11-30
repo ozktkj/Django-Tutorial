@@ -121,6 +121,7 @@ GRANT ALL PRIVILEGES ON test_blog.* TO 'blog_user'@'localhost';
 
 - **`utf8mb4`** を必ず使います。MySQLの `utf8`（= `utf8mb3`）は3バイトまでしか扱えず、絵文字や一部の漢字が保存できません。
 - **照合順序（COLLATION）** `utf8mb4_0900_ai_ci` は「アクセントを区別しない（ai）・大文字小文字を区別しない（ci）」比較ルールです。これが第6章で検索結果に影響します。
+- **動作確認** `blog_user`で再度ログイン、`show databases;`コマンドで`blog`データベースを確認してする。
 
 ### 2.3 settings.py の設定
 
